@@ -5,7 +5,7 @@ import { RemindersList } from "@/components/appointments/RemindersCard";
 import { Progress } from "@/components/ui/progress";
 import { api, apiError } from "@/lib/api";
 import { formatJalali, toFa } from "@/lib/date";
-import { CANCER_TYPE, LAB_TESTS, label } from "@/lib/labels";
+import { LAB_TESTS, cancerTypeLabel } from "@/lib/labels";
 import { MedicalSummary } from "@/components/ProfileSummary";
 import { FullScreenLoader } from "@/components/ProtectedRoute";
 import { TodayDoses } from "@/components/meds/TodayDoses";
@@ -117,7 +117,7 @@ export default function PatientDashboard() {
             <p className="text-sm text-blue-100">خوش آمدید</p>
             <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold" data-testid="dashboard-greeting">{data.user.name} عزیز</h1>
             <p className="mt-2 text-sm text-blue-50/90">
-              {data.profile.medical?.cancer_type ? `سرطان تیروئید ${label(CANCER_TYPE, data.profile.medical.cancer_type)}` : "پرونده‌ی خود را کامل کنید"}
+              {data.profile.medical?.cancer_type ? `سرطان تیروئید ${cancerTypeLabel(data.profile.medical.cancer_type, data.profile.medical.cancer_type_other)}` : "پرونده‌ی خود را کامل کنید"}
             </p>
             <Link to="/patient/profile" data-testid="dashboard-edit-profile-link"
               className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-semibold text-blue-800 transition-transform hover:-translate-x-1">

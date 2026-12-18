@@ -8,12 +8,13 @@ import { SaveButton } from "@/components/profile/PersonalForm";
 import { CANCER_TYPE, SURGERY_TYPE, TRI } from "@/lib/labels";
 import { api, apiError } from "@/lib/api";
 
-const FIELDS = ["cancer_type", "diagnosis_date", "surgery_date", "surgery_type", "lymph_node_dissection", "rai_received",
+const FIELDS = ["cancer_type", "cancer_type_other", "diagnosis_date", "surgery_date", "surgery_type", "lymph_node_dissection", "rai_received",
   "rai_sessions", "last_rai_date", "staging_text", "other_conditions", "allergies", "notes"];
 
 const clean = (form) => {
   const out = Object.fromEntries(FIELDS.map((k) => [k, form[k] === "" || form[k] === undefined ? null : form[k]]));
   out.rai_sessions = out.rai_sessions == null ? null : Number(out.rai_sessions);
+  if (out.cancer_type !== "unknown") out.cancer_type_other = null;
   return out;
 };
 
@@ -25,6 +26,10 @@ export default function MedicalForm({ initial, onSaved }) {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (form.cancer_type === "unknown" && !form.cancer_type_other?.trim()) {
+      toast.error("برای «سایر» لطفاً نوع سرطان را بنویسید یا گزینه‌ی دیگری را انتخاب کنید");
+      return;
+    }
     setLoading(true);
     try {
       await api.put("/patient/profile/medical", clean(form));
@@ -48,9 +53,23 @@ export default function MedicalForm({ initial, onSaved }) {
       <p className="rounded-xl bg-teal-50 p-3 text-xs sm:text-sm leading-relaxed text-teal-900">
         این اطلاعات توسط خود شما ثبت می‌شود و جنبه‌ی گزارشی دارد. سامانه هیچ تفسیر یا توصیه‌ی درمانی بر اساس آن ارائه نمی‌دهد.
       </p>
+       <p className="rounded-xl bg-yellow-50 p-3 text-xs sm:text-sm leading-relaxed text-teal-900">
+       در صورت انجام آزمایش های مربوط به ید و پر کردن فیلدهای مربوط به آزمایشات ید و همچنین آزمایش پاتالوژی حتما در بخش مدارک آزمایش موردنظر را آپلود کنید 
+      </p>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="نوع سرطان تیروئید">
-          <OptionSelect value={form.cancer_type} onChange={setV("cancer_type")} options={CANCER_TYPE} testId={`${tid("cancer_type")}-select`} />
+          {form.cancer_type === "unknown" ? (
+            <div className="space-y-2" data-testid={`${tid("cancer_type")}-other-wrap`}>
+              <Input className={inputCls} value={form.cancer_type_other || ""} maxLength={100} placeholder="نوع سرطان را بنویسید"
+                onChange={(e) => setV("cancer_type_other")(e.target.value)} data-testid={`${tid("cancer_type_other")}-input`} />
+              <button type="button" onClick={() => setV("cancer_type")("")} data-testid={`${tid("cancer_type")}-back`}
+                className="text-xs font-medium text-teal-700 underline-offset-2 hover:underline">
+                بازگشت به فهرست گزینه‌ها
+              </button>
+            </div>
+          ) : (
+            <OptionSelect value={form.cancer_type} onChange={setV("cancer_type")} options={CANCER_TYPE} testId={`${tid("cancer_type")}-select`} />
+          )}
         </Field>
         <Field label="تاریخ تشخیص">
           <JalaliDateInput value={form.diagnosis_date} onChange={setV("diagnosis_date")} testId={`${tid("diagnosis_date")}-input`} />
@@ -74,9 +93,9 @@ export default function MedicalForm({ initial, onSaved }) {
         <Field label="تاریخ آخرین ید درمانی">
           <JalaliDateInput value={form.last_rai_date} onChange={setV("last_rai_date")} testId={`${tid("last_rai_date")}-input`} />
         </Field>
-        <Field label="مرحله‌بندی (دقیقاً مطابق گزارش پزشک)" className="sm:col-span-2">
+        {/* <Field label="مرحله‌بندی (در صورت انجام آزمایش پاتالوژی لطفا مدارک مربوطه را در بخش مدارک آپلود کنید)" className="sm:col-span-2">
           <Input className={inputCls} value={form.staging_text || ""} onChange={(e) => setV("staging_text")(e.target.value)} data-testid={`${tid("staging_text")}-input`} />
-        </Field>
+        </Field> */}
         {area("other_conditions", "بیماری‌های زمینه‌ای دیگر")}
         {area("allergies", "حساسیت‌ها")}
         {area("notes", "یادداشت")}

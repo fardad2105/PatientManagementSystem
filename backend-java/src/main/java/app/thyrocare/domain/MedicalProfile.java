@@ -24,6 +24,7 @@ public class MedicalProfile {
     private User patient;
 
     private String cancerType;
+    private String cancerTypeOther;
     private LocalDate diagnosisDate;
     private LocalDate surgeryDate;
     private String surgeryType;

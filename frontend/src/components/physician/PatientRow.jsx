@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Clock } from "lucide-react";
 import { formatJalali, toFa } from "@/lib/date";
-import { CANCER_TYPE, FLAG, LAB_TESTS, label } from "@/lib/labels";
+import { FLAG, LAB_TESTS, cancerTypeLabel } from "@/lib/labels";
 
 export const ageOf = (birth) => (birth ? Math.floor((Date.now() - new Date(birth).getTime()) / 31557600000) : null);
 
@@ -36,7 +36,7 @@ export const PatientRow = ({ p, highlight }) => {
           <span className="font-bold text-slate-800">{p.name}</span>
           {age !== null && <span className="text-xs text-slate-500">{toFa(age)} ساله</span>}
         </p>
-        <p className="text-xs font-semibold text-slate-500">{label(CANCER_TYPE, p.cancer_type)}{p.staging_text ? ` — ${p.staging_text}` : ""}</p>
+        <p className="text-xs font-semibold text-slate-500">{cancerTypeLabel(p.cancer_type, p.cancer_type_other)}{p.staging_text ? ` — ${p.staging_text}` : ""}</p>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
           <Clock className="h-3.5 w-3.5" />
           <span>آخرین ویزیت: {formatJalali(p.last_visit)}</span>

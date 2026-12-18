@@ -33,6 +33,8 @@ async def update_personal(body: PersonalIn, user: User = Depends(patient_only)):
 async def update_medical(body: MedicalIn, user: User = Depends(patient_only)):
     data = {**body.model_dump(), "patient_id": user.id, "source": "patient_reported",
             "updated_at": now_iso(), "updated_by": user.id}
+    if data.get("cancer_type") != "unknown":
+        data["cancer_type_other"] = None
     await db.medical_profiles.update_one({"patient_id": user.id}, {"$set": data}, upsert=True)
     await audit(user, "update", "medical_profile", user.id)
     return (await load_profiles(user.id))["medical"]

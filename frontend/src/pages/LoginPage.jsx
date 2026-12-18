@@ -120,10 +120,12 @@ export default function LoginPage() {
         {error && <p className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700" data-testid="login-error">{error}</p>}
         <SubmitButton loading={loading} testId="login-submit-button">ورود به سامانه</SubmitButton>
         <button type="button" onClick={() => setRole(null)} data-testid="login-change-role" className="w-full text-center text-xs text-slate-500 hover:text-blue-700">تغییر نقش</button>
-        <p className="text-center text-sm text-slate-500">
-          حساب ندارید؟{" "}
-          <Link to="/register" className="font-semibold text-teal-700 hover:underline" data-testid="login-register-link">ثبت‌نام بیمار</Link>
-        </p>
+        {role?.id === "patient" && (
+          <p className="text-center text-sm text-slate-500">
+            حساب ندارید؟{" "}
+            <Link to="/register" className="font-semibold text-teal-700 hover:underline" data-testid="login-register-link">ثبت‌نام بیمار</Link>
+          </p>
+        )}
       </form>
       )}
     </AuthLayout>

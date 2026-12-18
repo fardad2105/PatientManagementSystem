@@ -20,7 +20,8 @@ async def list_patients(user: User = Depends(physician_only)):
         m = medical.get(pid, {})
         result.append({
             "id": pid, "name": p["name"], "email": p["email"], "status": p["status"],
-            "cancer_type": m.get("cancer_type"), "surgery_date": m.get("surgery_date"),
+            "cancer_type": m.get("cancer_type"), "cancer_type_other": m.get("cancer_type_other"),
+            "surgery_date": m.get("surgery_date"),
             "profile_updated_at": m.get("updated_at"),
         })
     return result

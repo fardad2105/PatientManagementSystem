@@ -18,6 +18,8 @@ export default function RegisterPage() {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (!form.name.trim() || !form.email.trim() || !form.password || !form.confirm)
+      return setError("لطفا فیلد های پسورد و تکرار رمز عبور رو وارد کنید ");
     if (form.password.length < 8) return setError("رمز عبور باید حداقل ۸ کاراکتر باشد.");
     if (form.password !== form.confirm) return setError("تکرار رمز عبور با رمز عبور یکسان نیست.");
     setLoading(true);
@@ -34,7 +36,7 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout title="ثبت‌نام بیمار" subtitle="پس از ثبت‌نام، حساب شما باید توسط مدیر سامانه تأیید شود.">
-      <form onSubmit={onSubmit} className="space-y-4" data-testid="register-form">
+      <form onSubmit={onSubmit} noValidate className="space-y-4" data-testid="register-form">
         <Field label="نام و نام خانوادگی">
           <Input required className={inputCls} value={form.name} onChange={set("name")} data-testid="register-name-input" />
         </Field>

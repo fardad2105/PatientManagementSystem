@@ -42,3 +42,6 @@ app:
   cookie-secure: ${COOKIE_SECURE:false}
   storage-url: ${INTEGRATION_PROXY_URL:}
   emergent-key: ${EMERGENT_LLM_KEY:}
+  # Used only when emergent-key is empty: files are written under this directory (relative to the
+  # process working directory unless absolute).
+  storage-local-dir: ${STORAGE_LOCAL_DIR:storage}

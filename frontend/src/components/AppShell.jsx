@@ -15,7 +15,7 @@ const NAV = {
     { to: "/patient/labs", label: "آزمایش‌ها", icon: FlaskConical, id: "labs" },
     { to: "/patient/appointments", label: "نوبت‌ها", icon: CalendarClock, id: "appointments" },
     { to: "/patient/symptoms", label: "ثبت علائم", short: "علائم", icon: HeartPulse, id: "symptoms" },
-    { to: "/patient/ultrasound", label: "پیگیری سونوگرافی گردن", short: "سونوگرافی", icon: ScanLine, id: "ultrasound" },
+    // { to: "/patient/ultrasound", label: "پیگیری سونوگرافی گردن", short: "سونوگرافی", icon: ScanLine, id: "ultrasound" },
     { to: "/patient/documents", label: "مدارک پزشکی", short: "مدارک", icon: FolderOpen, id: "documents" },
     { to: "/patient/education", label: "آموزش", icon: BookOpen, id: "education", badge: "education" },
     { to: "/patient/profile", label: "پرونده من", short: "پرونده", icon: UserRound, id: "profile" },

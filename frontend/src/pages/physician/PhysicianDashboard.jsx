@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { TriangleAlert, CalendarDays, FlaskConical, ChevronLeft, CircleCheck } from "lucide-react";
 import { api, apiError } from "@/lib/api";
 import { formatJalali, toFa } from "@/lib/date";
-import { CANCER_TYPE, FLAG, LAB_TESTS, label } from "@/lib/labels";
+import { FLAG, LAB_TESTS, cancerTypeLabel } from "@/lib/labels";
 import { FullScreenLoader } from "@/components/ProtectedRoute";
 import { FlagChips } from "@/components/physician/PatientRow";
 
@@ -38,7 +38,7 @@ const Attention = ({ items }) => (
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-500 text-lg font-bold text-white">{p.name.trim()[0]}</span>
         <div className="min-w-0 flex-1 space-y-1.5">
           <p className="font-bold text-slate-800">{p.name}</p>
-          <p className="text-xs text-slate-500">{label(CANCER_TYPE, p.cancer_type)}{p.staging_text ? ` — ${p.staging_text}` : ""}</p>
+          <p className="text-xs text-slate-500">{cancerTypeLabel(p.cancer_type, p.cancer_type_other)}{p.staging_text ? ` — ${p.staging_text}` : ""}</p>
           <FlagChips items={p.out_of_range} testId={`attention-flags-${p.id}`} />
         </div>
         <Link to={`/physician/patients/${p.id}`} data-testid={`attention-open-${p.id}`}

@@ -79,6 +79,7 @@ public final class Dtos {
     }
 
     public record MedicalRequest(@Pattern(regexp = "papillary|follicular|unknown") String cancerType,
+                                 @Size(max = 100) String cancerTypeOther,
                                  @PastOrPresent LocalDate diagnosisDate, @PastOrPresent LocalDate surgeryDate,
                                  @Pattern(regexp = "total|near_total|lobectomy|completion|unknown") String surgeryType,
                                  @Pattern(regexp = TRI) String lymphNodeDissection,
@@ -88,6 +89,7 @@ public final class Dtos {
                                  @Size(max = 300) String allergies, @Size(max = 1000) String notes) {
         public void applyTo(MedicalProfile m) {
             m.setCancerType(cancerType);
+            m.setCancerTypeOther("unknown".equals(cancerType) ? cancerTypeOther : null);
             m.setDiagnosisDate(diagnosisDate);
             m.setSurgeryDate(surgeryDate);
             m.setSurgeryType(surgeryType);
@@ -102,15 +104,16 @@ public final class Dtos {
         }
     }
 
-    public record MedicalDto(UUID patientId, String cancerType, LocalDate diagnosisDate, LocalDate surgeryDate,
-                             String surgeryType, String lymphNodeDissection, String raiReceived, Integer raiSessions,
-                             LocalDate lastRaiDate, String stagingText, String otherConditions, String allergies,
-                             String notes, String source, Instant updatedAt, UUID updatedBy) {
+    public record MedicalDto(UUID patientId, String cancerType, String cancerTypeOther, LocalDate diagnosisDate,
+                             LocalDate surgeryDate, String surgeryType, String lymphNodeDissection, String raiReceived,
+                             Integer raiSessions, LocalDate lastRaiDate, String stagingText, String otherConditions,
+                             String allergies, String notes, String source, Instant updatedAt, UUID updatedBy) {
         public static MedicalDto from(MedicalProfile m) {
-            return new MedicalDto(m.getPatient().getId(), m.getCancerType(), m.getDiagnosisDate(), m.getSurgeryDate(),
-                    m.getSurgeryType(), m.getLymphNodeDissection(), m.getRaiReceived(), m.getRaiSessions(),
-                    m.getLastRaiDate(), m.getStagingText(), m.getOtherConditions(), m.getAllergies(), m.getNotes(),
-                    m.getSource(), m.getUpdatedAt(), m.getUpdatedBy());
+            return new MedicalDto(m.getPatient().getId(), m.getCancerType(), m.getCancerTypeOther(),
+                    m.getDiagnosisDate(), m.getSurgeryDate(), m.getSurgeryType(), m.getLymphNodeDissection(),
+                    m.getRaiReceived(), m.getRaiSessions(), m.getLastRaiDate(), m.getStagingText(),
+                    m.getOtherConditions(), m.getAllergies(), m.getNotes(), m.getSource(), m.getUpdatedAt(),
+                    m.getUpdatedBy());
         }
     }
 
@@ -203,9 +206,9 @@ public final class Dtos {
     }
 
     public record PatientSummaryDto(UUID id, String name, String email, UserStatus status, String cancerType,
-                                    LocalDate surgeryDate, Instant profileUpdatedAt, LocalDate birthDate,
-                                    String stagingText, List<FlaggedLab> latestLabs, List<FlaggedLab> outOfRange,
-                                    Instant nextAppointment, Instant lastVisit) {
+                                    String cancerTypeOther, LocalDate surgeryDate, Instant profileUpdatedAt,
+                                    LocalDate birthDate, String stagingText, List<FlaggedLab> latestLabs,
+                                    List<FlaggedLab> outOfRange, Instant nextAppointment, Instant lastVisit) {
     }
 
     // ---------- physician target ranges (neutral flags only) ----------

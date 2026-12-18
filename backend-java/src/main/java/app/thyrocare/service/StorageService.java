@@ -5,6 +5,10 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 import java.util.UUID;
 
@@ -16,7 +20,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-/** Emergent object storage over HTTP. One session storage key, re-minted once on 404/unknown key. */
+/**
+ * File storage. Uses Emergent object storage over HTTP when {@code app.emergent-key} is configured
+ * (one session storage key, re-minted once on 404/unknown key); otherwise falls back to a local
+ * directory so uploads keep working in local dev without external credentials.
+ */
 @Slf4j
 @Service
 public class StorageService {
@@ -26,12 +34,20 @@ public class StorageService {
     private final ObjectMapper mapper = new ObjectMapper();
     private final String baseUrl;
     private final String emergentKey;
+    private final Path localRoot;
+    private final boolean localMode;
     private volatile String storageKey;
 
-    public StorageService(@Value("${app.storage-url}") String storageUrl, @Value("${app.emergent-key}") String emergentKey) {
+    public StorageService(@Value("${app.storage-url}") String storageUrl, @Value("${app.emergent-key}") String emergentKey,
+                         @Value("${app.storage-local-dir:storage}") String localDir) {
         String base = storageUrl == null || storageUrl.isBlank() ? "https://integrations.emergentagent.com" : storageUrl.trim();
         this.baseUrl = base.replaceAll("/+$", "") + "/objstore/api/v1/storage";
         this.emergentKey = emergentKey;
+        this.localMode = emergentKey == null || emergentKey.isBlank();
+        this.localRoot = Paths.get(localDir == null || localDir.isBlank() ? "storage" : localDir.trim()).toAbsolutePath().normalize();
+        if (localMode) {
+            log.info("app.emergent-key is not configured — file storage uses local directory {}", localRoot);
+        }
     }
 
     public static String pathFor(UUID patientId, String ext) {
@@ -39,6 +55,10 @@ public class StorageService {
     }
 
     public String put(String path, byte[] data, String contentType) {
+        if (localMode) {
+            writeLocal(path, data);
+            return path;
+        }
         HttpResponse<String> r = withKey(k -> HttpRequest.newBuilder(URI.create(baseUrl + "/objects/" + path))
                 .timeout(Duration.ofSeconds(120)).header("X-Storage-Key", k).header("Content-Type", contentType)
                 .PUT(HttpRequest.BodyPublishers.ofByteArray(data)).build(), HttpResponse.BodyHandlers.ofString());
@@ -50,9 +70,39 @@ public class StorageService {
     }
 
     public byte[] get(String path) {
+        if (localMode) return readLocal(path);
         return withKey(k -> HttpRequest.newBuilder(URI.create(baseUrl + "/objects/" + path))
                 .timeout(Duration.ofSeconds(60)).header("X-Storage-Key", k).GET().build(),
                 HttpResponse.BodyHandlers.ofByteArray()).body();
+    }
+
+    /** Resolves a storage path inside the local root, rejecting anything that escapes it. */
+    private Path resolveLocal(String path) {
+        Path p = localRoot.resolve(path == null ? "" : path).normalize();
+        if (!p.startsWith(localRoot)) throw ApiException.badRequest("مسیر فایل نامعتبر است");
+        return p;
+    }
+
+    private void writeLocal(String path, byte[] data) {
+        Path target = resolveLocal(path);
+        try {
+            Files.createDirectories(target.getParent());
+            Files.write(target, data);
+        } catch (IOException e) {
+            log.error("local file storage write failed for {}", path, e);
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "ذخیره فایل در فضای ذخیره‌سازی محلی ناموفق بود");
+        }
+    }
+
+    private byte[] readLocal(String path) {
+        try {
+            return Files.readAllBytes(resolveLocal(path));
+        } catch (NoSuchFileException e) {
+            throw ApiException.notFound("فایل در فضای ذخیره‌سازی یافت نشد");
+        } catch (IOException e) {
+            log.error("local file storage read failed for {}", path, e);
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "خواندن فایل از فضای ذخیره‌سازی محلی ناموفق بود");
+        }
     }
 
     private interface RequestFor {

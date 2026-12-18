@@ -22,14 +22,14 @@ export const resourceLabel = (r) => RESOURCES[r] || r;
 
 export const GENDER = { male: "مرد", female: "زن", other: "سایر" };
 
-export const CANCER_TYPE = { papillary: "پاپیلاری", follicular: "فولیکولار", unknown: "نامشخص" };
+export const CANCER_TYPE = { papillary: "پاپیلاری", follicular: "فولیکولار",medolary: "مدولاری", anapelastic: "آناپلاستیک", unknown: "سایر" };
 
 export const SURGERY_TYPE = {
   total: "تیروئیدکتومی کامل",
   near_total: "تیروئیدکتومی تقریباً کامل",
   lobectomy: "لوبکتومی",
   completion: "تیروئیدکتومی تکمیلی",
-  unknown: "نامشخص",
+  unknown: "سایر",
 };
 
 export const TRI = { yes: "بله", no: "خیر", unknown: "نمی‌دانم" };
@@ -75,3 +75,10 @@ export const FLAG = {
 };
 
 export const label = (map, key) => (key ? map[key] || key : "—");
+
+/** نوع سرطان: برای «سایر» متن دست‌نویس بیمار را نشان می‌دهد. */
+export const cancerTypeLabel = (type, other) => {
+  if (!type) return "—";
+  if (type === "unknown" && other) return other;
+  return label(CANCER_TYPE, type);
+};

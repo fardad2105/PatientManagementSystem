@@ -93,6 +93,9 @@ frontend/node_modules/.cache/default-development/1.pack
 frontend/node_modules/.cache/default-development/0.pack
 frontend/node_modules/.cache/default-development/2.pack
 
+# Local file-storage fallback written by StorageService when no EMERGENT_LLM_KEY is set
+/backend-java/storage/
+
 /backend/.env
 /backend-java/.env
 /frontend/.envfrontend/node_modules/.cache/default-development/5.pack

@@ -1,5 +1,5 @@
 import { formatJalali, toFa } from "@/lib/date";
-import { CANCER_TYPE, GENDER, SURGERY_TYPE, TRI, label } from "@/lib/labels";
+import { GENDER, SURGERY_TYPE, TRI, cancerTypeLabel, label } from "@/lib/labels";
 
 const Row = ({ title, value, testId }) => (
   <div className="flex flex-col gap-1 border-b border-slate-100 py-3 last:border-0 sm:flex-row sm:items-center sm:justify-between">
@@ -37,7 +37,7 @@ export const MedicalSummary = ({ medical, prefix = "view" }) => {
   const m = medical || {};
   return (
     <Section title="پرونده سرطان تیروئید (گزارش بیمار)" testId={`${prefix}-medical-section`}>
-      <Row title="نوع سرطان" value={m.cancer_type && label(CANCER_TYPE, m.cancer_type)} testId={`${prefix}-cancer-type`} />
+      <Row title="نوع سرطان" value={cancerTypeLabel(m.cancer_type, m.cancer_type_other)} testId={`${prefix}-cancer-type`} />
       <Row title="تاریخ تشخیص" value={m.diagnosis_date && formatJalali(m.diagnosis_date)} />
       <Row title="تاریخ جراحی" value={m.surgery_date && formatJalali(m.surgery_date)} testId={`${prefix}-surgery-date`} />
       <Row title="نوع جراحی" value={m.surgery_type && label(SURGERY_TYPE, m.surgery_type)} />

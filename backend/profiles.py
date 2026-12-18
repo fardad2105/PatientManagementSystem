@@ -23,6 +23,7 @@ class PersonalIn(BaseModel):
 
 class MedicalIn(BaseModel):
     cancer_type: Optional[Literal["papillary", "follicular", "unknown"]] = None
+    cancer_type_other: Optional[str] = Field(default=None, max_length=100)
     diagnosis_date: DateStr
     surgery_date: DateStr
     surgery_type: Optional[Literal["total", "near_total", "lobectomy", "completion", "unknown"]] = None

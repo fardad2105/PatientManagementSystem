@@ -7,5 +7,5 @@ export const LOCATIONS = {
   thyroid_bed: "بستر تیروئید", right_bed: "بستر تیروئید سمت راست", left_bed: "بستر تیروئید سمت چپ", central: "مرکزی",
   right_lateral: "لترال راست گردن", left_lateral: "لترال چپ گردن", other: "سایر",
 };
-export const DOC_CATEGORIES = { lab: "جواب آزمایش", ultrasound: "گزارش سونوگرافی", pathology: "پاتولوژی", imaging: "تصویر پزشکی", report: "سایر گزارش‌ها", other: "سایر" };
+export const DOC_CATEGORIES = { lab: "جواب آزمایش", ultrasound: "گزارش سونوگرافی گردن",yod: "آزمایش ید رادیواکتیو", fan: "گزارش نمونه برداری FNA" , pathology: "پاتولوژی", imaging: "تصویر پزشکی", report: "سایر گزارش‌ها" };
 export const pick = (map, k) => (k ? map[k] || k : "—");

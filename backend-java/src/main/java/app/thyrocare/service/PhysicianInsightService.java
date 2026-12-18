@@ -137,7 +137,8 @@ public class PhysicianInsightService {
         Instant last = apptRepo.findFirstByPatient_IdAndStatusOrderByScheduledAtDesc(p.getId(), "done")
                 .map(Appointment::getScheduledAt).orElse(null);
         return new PatientSummaryDto(p.getId(), p.getName(), p.getEmail(), p.getStatus(),
-                m == null ? null : m.getCancerType(), m == null ? null : m.getSurgeryDate(),
+                m == null ? null : m.getCancerType(), m == null ? null : m.getCancerTypeOther(),
+                m == null ? null : m.getSurgeryDate(),
                 m == null ? null : m.getUpdatedAt(), pp == null ? null : pp.getBirthDate(),
                 m == null ? null : m.getStagingText(), latest, out,
                 upcoming.isEmpty() ? null : upcoming.get(0).scheduledAt(), last);
